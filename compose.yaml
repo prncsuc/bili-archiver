@@ -1,0 +1,25 @@
+name: bili-archiver
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${BA_BIND_ADDRESS:-127.0.0.1}:${BA_PORT:-8791}:8791"
+    environment:
+      BA_WEB_USER: ${BA_WEB_USER:-me}
+      BA_WEB_PASSWORD: ${BA_WEB_PASSWORD:?Set BA_WEB_PASSWORD in .env}
+      BA_PROXY: ${BA_PROXY:-}
+      BA_REPAIR_MODE: ${BA_REPAIR_MODE:-off}
+      BA_REPAIR_WEBHOOK: ${BA_REPAIR_WEBHOOK:-}
+      BA_REPAIR_WEBHOOK_TOKEN: ${BA_REPAIR_WEBHOOK_TOKEN:-}
+      BA_LLM_BASE_URL: ${BA_LLM_BASE_URL:-}
+      BA_LLM_MODEL: ${BA_LLM_MODEL:-}
+      BA_LLM_API_KEY: ${BA_LLM_API_KEY:-}
+      BA_POT_URL: ${BA_POT_URL:-}
+      BA_AUTO_UPDATE: ${BA_AUTO_UPDATE:-0}
+      BA_MIN_FREE_GB: ${BA_MIN_FREE_GB:-2}
+    volumes:
+      - ./data:/data
+      - ${BA_DOWNLOADS_HOST:-./downloads}:/downloads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

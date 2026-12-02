@@ -1,0 +1,13 @@
+.git
+.env
+config.json
+data
+downloads
+runtime
+tools
+dist
+build
+tests
+__pycache__
+*.sqlite*
+*-cookies.txt

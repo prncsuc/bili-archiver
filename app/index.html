@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa">
+  <script>try{const t=localStorage.getItem('ba-theme')||'auto';document.documentElement.dataset.theme=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch{}</script>
+  <title>视频资料下载 · bili-archiver</title>
+  <link rel="stylesheet" href="/assets/ui.css?v=20261201.1">
+  <script src="/assets/ui.js?v=20261201.1" defer></script>
+  <script src="/assets/hls.light.min.js?v=1.7.4" defer></script>
+   <script src="/assets/playback.js?v=20261201.1" defer></script>
+  <script src="/assets/library.js?v=20261201.1" defer></script>
+  <script src="/assets/connections.js?v=20261201.1" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到主要内容</a>
+<aside class="sidebar">
+   <a class="brand" href="#download"><span class="brand-mark" aria-hidden="true"><span data-icon="archive"></span></span><span>视频资料下载<small>BILI ARCHIVER</small></span></a>
+  <nav class="navigation" aria-label="主导航">
+    <a href="#download" data-route="download"><span data-icon="download"></span><span>下载</span></a>
+    <a href="#tasks" data-route="tasks"><span data-icon="tasks"></span><span>任务</span><b id="navCount" class="nav-count" hidden>0</b></a>
+    <a href="#accounts" data-route="accounts"><span data-icon="account"></span><span>账号</span></a>
+    <a href="#settings" data-route="settings"><span data-icon="settings"></span><span>设置</span></a>
+  </nav>
+   <div class="sidebar-foot"><span data-icon="server"></span><span>私人资料库<small id="sidebarVersion">版本 20261201.1</small></span></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><div class="breadcrumb"><span class="topbar-title">资料库</span><span aria-hidden="true">/</span><span id="currentPage">下载</span></div><div class="connection"><a href="#download" id="previewReturn" class="text-button" hidden>查看解析</a><span class="connection-status"><span id="connectionDot" class="status-dot pending"></span><span id="connectionText" role="status">正在连接</span></span><button type="button" class="secondary connection-button" id="refreshButton" aria-label="重连并刷新数据" title="保留当前输入，重连并刷新数据"><span data-icon="refresh" aria-hidden="true"></span><span id="refreshLabel"><span id="refreshLabelText">刷新</span></span></button></div></header>
+  <div id="connectionNotice" class="connection-notice" hidden><div role="status" aria-live="polite"><b id="connectionTitle">暂时无法连接服务</b><p id="connectionHelp">正在自动重连，你填写的内容会保留。</p><small id="connectionDetail" class="connection-detail"></small><a id="connectionCertificateHelp" class="connection-certificate-help" href="/health" target="_blank" rel="noopener" hidden>打开健康检查查看浏览器提示 ↗</a></div><div class="button-row"><a id="connectionLogin" href="/" target="_blank" rel="noopener" class="button-link secondary" hidden>重新登录 ↗</a><button type="button" id="reconnectButton" class="secondary">立即重连</button></div></div>
+  <main id="content" tabindex="-1">
+    <div id="versionNotice" class="notice warning" hidden></div>
+
+    <section class="page" id="page-download" aria-labelledby="downloadHeading">
+      <div class="page-heading"><div><h1 id="downloadHeading">下载</h1><p class="muted">将视频与资料存入你的 NAS。</p></div><a href="#tasks" class="secondary button-link"><span data-icon="tasks"></span>查看任务</a></div>
+      <div class="download-layout">
+        <form id="downloadForm" class="card compose-card">
+          <div class="section-label composer-heading"><h2>添加视频</h2><span class="help">最高画质优先</span></div>
+          <label class="sr-only" for="urls">视频链接，每行一个</label>
+          <textarea id="urls" rows="4" placeholder="粘贴视频链接或 BV 号\n多个链接，每行一个" spellcheck="false" required aria-describedby="urlHint"></textarea>
+          <div class="input-foot"><small id="urlHint">支持分享文案与短链，最多 50 条。</small><span id="linkCount">0 条链接</span></div>
+          <div class="compose-actions"><button class="primary" type="submit" id="submitDownload"><span data-icon="search"></span>后台解析</button><button type="button" id="openCollection" class="secondary"><span data-icon="layers"></span>账号 / 合集</button><span class="help">解析后核对，再开始下载</span></div>
+          <div id="downloadError" class="inline-message error" role="alert" hidden></div>
+          <div id="downloadSuccess" class="inline-message success" role="status" hidden></div>
+          <details id="previewJobs" class="preview-jobs" hidden open>
+            <summary id="previewJobsSummary">后台解析</summary>
+            <p class="help">可继续添加或切换页面。完成后查看并确认，结果保留 15 分钟。</p>
+            <p id="previewStorageNote" class="inline-message error" hidden></p>
+            <div id="previewJobList"></div>
+          </details>
+          <details id="downloadOptions" class="download-options">
+            <summary><span><b>本次保存选项</b><small id="downloadSelection" class="selection-summary">正在读取默认选项…</small></span><span data-icon="chevron-down" class="options-chevron" aria-hidden="true"></span></summary>
+            <div class="options-body">
+              <div class="section-label"><h2 id="downloadResourcesHeading">保存内容</h2><button type="button" class="text-button" id="selectAllItems">全选</button></div>
+              <div class="preset-row" role="group" aria-label="资源预设"><button type="button" class="chip" data-preset="all">完整归档</button><button type="button" class="chip" data-preset="watch">视频观看</button><button type="button" class="chip" data-preset="audio">音频资料</button><button type="button" class="chip" data-preset="text">文字资料</button></div>
+              <div id="items" class="resource-grid" role="group" aria-labelledby="downloadResourcesHeading"></div>
+              <p class="help">选项只用于下一批解析。YouTube 弹幕为回放聊天；各平台资源支持范围以解析结果为准。</p>
+              <details class="advanced quality-options"><summary>画质选项</summary><p class="help">默认获取最高可用分辨率与帧率，原流合并，不重新压缩。格式缺失时停止并说明原因。</p><label class="check-line"><input type="checkbox" id="allowLower"><span>允许低于最高画质</span></label></details>
+            </div>
+          </details>
+          <div class="destination"><span data-icon="folder" aria-hidden="true"></span><b>保存到 NAS</b><a href="#settings" class="text-button" data-settings-shortcut="storage">更改目录</a><code id="currentDir" dir="ltr">正在读取下载目录…</code></div>
+        </form>
+        <aside class="download-side">
+           <div class="card compact library-summary"><div class="section-label"><h2>归档概览</h2><a href="#tasks" class="text-button" aria-label="查看全部任务">查看全部</a></div><div class="mini-stats"><a href="#tasks" data-task-shortcut="active"><b id="activeCount">—</b><small>进行中</small></a><a href="#tasks" data-task-shortcut="done"><b id="doneCount">—</b><small>已完成</small></a></div><p id="recentTask" class="help">还没有下载任务</p><button type="button" class="secondary library-entry" data-open-library><span data-icon="archive"></span>归档与订阅 <span id="libraryUnread" class="badge" hidden></span></button></div>
+           <div class="card compact account-summary"><div class="section-label"><h2>平台账号 · 5</h2><a href="#accounts" class="text-button">管理</a></div>
+             <div class="account-line"><span class="platform-icon bili" data-platform-icon="bili" aria-hidden="true"></span><div><b>Bilibili</b><small id="biliSummary">正在读取状态</small></div></div>
+             <div class="account-line"><span class="platform-icon yt" data-platform-icon="youtube" aria-hidden="true"></span><div><b>YouTube</b><small id="youtubeSummary">正在读取状态</small></div></div>
+             <div class="account-line"><span class="platform-icon twitter" data-platform-icon="twitter" aria-hidden="true"></span><div><b>Twitter / X <span class="badge">试用</span></b><small id="twitterSummary">正在读取状态</small></div></div>
+             <div class="account-line"><span class="platform-icon tiktok" data-platform-icon="tiktok" aria-hidden="true"></span><div><b>TikTok <span class="badge">试用</span></b><small id="tiktokSummary">正在读取状态</small></div></div>
+             <div class="account-line"><span class="platform-icon douyin" data-platform-icon="douyin" aria-hidden="true"></span><div><b>抖音 <span class="badge">试用</span></b><small id="douyinSummary">正在读取状态</small></div></div>
+           </div>
+          <div class="supported-platforms"><b>支持范围</b><p>Bilibili / YouTube：单视频、账号与合集</p><p>X / TikTok / 抖音：单条公开视频 <span class="badge">试用</span></p><p class="help">完成后可在任务中预览视频，或下载到当前设备。</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="page" id="page-tasks" hidden aria-labelledby="tasksHeading">
+      <div class="page-heading"><div><h1 id="tasksHeading">下载任务</h1><p class="muted">跟踪进度，查看和取回已保存的文件。</p></div><a href="#download" class="primary button-link"><span data-icon="plus"></span>新建下载</a></div>
+      <div class="task-toolbar"><div class="segmented" id="taskFilters" aria-label="任务状态筛选"><button type="button" data-filter="all" aria-pressed="true">全部</button><button type="button" data-filter="active" aria-pressed="false">进行中</button><button type="button" data-filter="done" aria-pressed="false">已完成</button><button type="button" data-filter="attention" aria-pressed="false">需处理</button></div><div class="search-field"><span data-icon="search"></span><label for="taskSearch" class="sr-only">搜索标题、链接或视频 ID</label><input id="taskSearch" type="search" placeholder="搜索标题、链接或 ID"></div></div>
+       <div class="list-meta"><span id="taskCount">正在读取任务…</span><span id="updatedAt"></span></div>
+       <div class="list-controls"><p class="help">按创建时间从新到旧，搜索覆盖全部历史记录。</p><label>每页 <select id="pageSize"><option value="20">20 条</option><option value="50">50 条</option><option value="100">100 条</option></select></label><button type="button" id="newTasks" class="secondary" hidden>查看新任务</button></div>
+      <div id="queueStats" class="queue-stats" aria-live="polite"><span class="help">正在读取各平台队列…</span></div>
+      <div id="taskError" class="notice warning" role="status" hidden></div>
+      <div id="taskList" class="task-list" aria-live="off"></div>
+       <nav class="pagination" aria-label="任务分页"><button type="button" id="prevPage" class="secondary" disabled>上一页</button><span id="pageInfo">第 1 / 1 页</span><button type="button" id="nextPage" class="secondary" disabled>下一页</button></nav>
+        <details class="history-tools"><summary>管理历史记录</summary><form id="cleanupForm" class="cleanup-controls"><label for="cleanupDays">清理 <input type="number" id="cleanupDays" min="1" max="36500" step="1" value="30" required inputmode="numeric"> 天以前的记录</label><button type="submit" id="cleanupTasks" class="secondary">清理旧记录</button><p class="help">仅移除已结束记录，保留下载文件。覆盖全部历史，不受当前筛选影响。</p></form></details>
+    </section>
+
+    <section class="page" id="page-accounts" hidden aria-labelledby="accountsHeading">
+      <div class="page-heading"><div><h1 id="accountsHeading">账号与服务</h1><p class="muted">管理各平台权限，登录凭据保存在服务器。</p></div></div>
+      <details class="card service-alerts"><summary id="alertSummary">服务提醒</summary><div id="alerts" class="alerts"></div><p class="help">具体下载错误与可选的排错建议在任务详情中查看。</p></details>
+      <div class="two-column">
+         <article class="card" data-account-platform="bili"><div class="account-title"><span class="platform-icon bili" data-platform-icon="bili" aria-hidden="true"></span><div><h2>Bilibili</h2><span class="help">扫码登录 · 大会员画质</span></div></div><p id="account" class="account-status">正在检查登录状态…</p><p class="muted">用 Bilibili App 扫码并确认，下载时自动使用账号拥有的清晰度和音质权限。</p><div class="button-row"><button type="button" id="biliLogin" class="primary">扫码登录</button><button type="button" id="biliLogout" class="secondary">退出登录</button></div></article>
+         <article class="card" data-account-platform="youtube"><div class="account-title"><span class="platform-icon yt" data-platform-icon="youtube" aria-hidden="true"></span><div><h2>YouTube</h2><span class="help">默认游客下载 · 按需使用 Cookie</span></div></div><p id="ytacct" class="account-status">正在读取状态…</p><p class="muted">需要登录时上传备用 Google 账号的 cookies.txt。文件已保存不等于登录仍然有效，下载时会实际验证。</p><div class="button-row"><button type="button" id="uploadCookie" class="primary">上传 cookies.txt</button><button type="button" id="deleteCookie" class="secondary">移除 Cookie</button><input type="file" id="ytfile" accept=".txt" hidden></div><p id="cookieMessage" class="inline-message" role="status" hidden></p><details class="advanced"><summary>如何准备 cookies.txt</summary><p>在浏览器无痕窗口登录备用账号，打开 youtube.com/robots.txt，用 Cookie 导出扩展导出 youtube.com 的 Netscape 格式文件，再关闭无痕窗口。请在此处上传，不要发到聊天里。</p></details></article>
+      </div>
+      <div id="socialAccounts" class="social-accounts"></div>
+         <article class="card service-card"><div class="section-label"><h2>版本与下载服务</h2><button type="button" id="checkKernel" class="secondary"><span data-icon="refresh"></span>检查内核更新</button></div><p id="appVersion" class="account-status">应用版本 20261201.1 · 通用配置与 Windows 便携版</p><dl class="service-grid"><div><dt>yt-dlp 内核</dt><dd id="kernelVersion">—</dd></div><div><dt>自动更新</dt><dd id="kernelState">—</dd></div></dl><p id="kernelMessage" class="inline-message" role="status" hidden></p><p id="ninjaState" class="help"></p></article>
+    </section>
+
+    <section class="page" id="page-settings" hidden aria-labelledby="settingsHeading">
+      <div class="page-heading"><div><h1 id="settingsHeading">设置</h1><p class="muted">存储、下载与设备偏好。</p></div><span id="dirtyLabel" class="badge" hidden>尚未保存</span></div>
+      <p id="settingsLoadError" class="notice warning" role="alert" hidden></p>
+      <form id="settingsForm">
+        <nav id="settingsNav" class="settings-nav" role="tablist" aria-label="设置分类"></nav>
+        <fieldset id="settingsFields">
+          <div class="card setting-card"><div class="setting-heading"><span class="section-icon" data-icon="sliders"></span><div><h2>视频预览</h2><p class="help">在当前页面弹窗预览，默认480P省流模式，约每分钟5–6 MB；点击才生成片段。</p></div></div><label for="sPreviewVolume" class="field-label">预览默认音量</label><div class="preview-volume"><input id="sPreviewVolume" type="range" min="0" max="100" step="1" value="0"><output id="sPreviewVolumeValue" for="sPreviewVolume">0%</output></div><p class="help">默认0%，静音开始。播放时可手动调高；保存设置后，下次打开预览使用此音量。手机可能还需调整设备媒体音量。</p></div>
+      <div class="card setting-card"><div class="setting-heading"><span class="section-icon" data-icon="refresh"></span><div><h2>自动恢复与排错</h2><p class="help">临时断线、403、超时等可自动重试；仍未解决时保存排错工单。</p></div></div><label for="sAutoRetries" class="field-label">任务级自动重试轮数</label><select id="sAutoRetries"><option value="0">不自动重试，仅保存故障</option><option value="1">1 轮 · 1 分钟后</option><option value="2">2 轮 · 1 分钟、5 分钟后（默认）</option><option value="3">3 轮 · 再增加 15 分钟等待</option></select><p class="help">等待不占下载名额，只补失败资源。登录、权限、磁盘等错误需按提示处理；机器人和模型诊断在下方连接配置中按需启用。</p><p id="hermesState" class="help">正在读取排错配置…</p></div>
+      <div class="card setting-card"><div class="setting-heading"><span class="section-icon" data-icon="sliders"></span><div><h2>页面主题</h2><p class="help">立即生效，保存在当前设备；自动模式跟随系统切换。</p></div></div><div id="themeChoices" class="segmented" aria-label="页面主题"><button type="button" data-theme-choice="light" aria-pressed="false">浅色</button><button type="button" data-theme-choice="dark" aria-pressed="false">暗色</button><button type="button" data-theme-choice="auto" aria-pressed="true">自动</button></div></div>
+          <div class="card setting-card"><div class="setting-heading"><span class="section-icon" data-icon="tasks"></span><div><h2>下载与本地处理队列</h2><p class="help">B 站、YouTube 各自排队，名额互不占用。合并、转换和归档使用独立的本地队列。</p></div></div><div class="form-grid"><div><label for="sConcurrencyBili" class="field-label">B 站同时下载</label><select id="sConcurrencyBili"><option value="1">1 个</option><option value="2">2 个 · 默认</option><option value="3">3 个</option><option value="4">4 个</option></select></div><div><label for="sConcurrencyYoutube" class="field-label">YouTube 同时下载</label><select id="sConcurrencyYoutube"><option value="1">1 个</option><option value="2">2 个 · 默认</option><option value="3">3 个</option><option value="4">4 个</option></select></div><div><label for="sConcurrencyLocal" class="field-label">本地合并 / 转换</label><select id="sConcurrencyLocal"><option value="1">1 个 · 默认，低负载</option><option value="2">2 个</option></select></div></div><p class="help">下载结束即释放平台名额，等待或执行本地处理不占下载名额。调低限额不会中断已开始的步骤；同一视频目录仍按顺序处理，避免覆盖。</p></div>
+          <div class="card setting-card"><div class="setting-heading"><span class="section-icon" data-icon="folder"></span><div><h2>存储位置</h2><p class="help">目录是服务器上的位置，不是当前手机或电脑的文件夹。</p></div></div>
+            <label for="sDir" class="field-label">默认下载目录</label><div class="input-action"><input id="sDir" required spellcheck="false" placeholder="/downloads 或 D:/Videos"><button type="button" id="browseDir" class="secondary"><span data-icon="folder"></span>浏览目录</button></div><div class="field-footer"><span id="diskInfo" class="help">正在读取磁盘信息…</span><button type="button" id="restoreDir" class="text-button">恢复默认目录</button></div><div class="disk-track" aria-hidden="true"><div id="diskFill"></div></div>
+            <div class="allowed-locations"><span class="help">可选位置</span><div id="rootChips"></div></div><p class="help">修改只影响之后开始的任务，已有文件不会移动。</p>
+            <label for="sFree" class="field-label">预留磁盘空间</label><div class="unit-input"><input id="sFree" type="number" min="0" max="10000" required inputmode="numeric"><span>GB</span></div><p class="help">低于此值不开始新任务。默认预留 20 GB。</p>
+          </div>
+          <div class="card setting-card"><div class="setting-heading"><span class="section-icon" data-icon="layers"></span><div><h2>文件夹命名</h2><p class="help">按平台、作者或日期分层，实时预览最终路径。</p></div></div><label class="field-label" for="sFb">Bilibili 文件夹规则</label><input id="sFb" required spellcheck="false"><label class="field-label" for="sFy">YouTube 文件夹规则</label><input id="sFy" required spellcheck="false"><div id="vars" class="variable-list"></div><p class="help">先点选一个规则输入框，再点变量插入；使用 / 分隔层级，必须包含 {id}。</p><div class="preview-box"><small>路径预览</small><code id="previewBili"></code><code id="previewYoutube"></code></div></div>
+          <div class="card setting-card"><div class="setting-heading"><span class="section-icon" data-icon="download"></span><div><h2>默认下载内容</h2><p class="help">新建任务时预先勾选，提交前仍可单独调整。</p></div></div><div id="defaultItems" class="resource-grid"></div></div>
+          <div class="card setting-card"><div class="setting-heading"><span class="section-icon" data-icon="sliders"></span><div><h2>画质与编码</h2><p class="help">优先清晰度与帧率，编码偏好只作用于同档位。</p></div></div><div class="form-grid"><div><label for="sCodec" class="field-label">编码偏好</label><select id="sCodec"><option value="auto">自动 · 优先播放兼容性</option><option value="avc">AVC / H.264 · 播放与剪辑兼容性广</option><option value="hev">HEVC / H.265 · 适合高分辨率归档</option><option value="vp09">VP9 · YouTube 常用高清编码</option><option value="av01">AV1 · 压缩效率高，适合新设备</option></select></div><div><label for="sHdr" class="field-label">HDR / 杜比视界</label><select id="sHdr"><option value="sdr">同分辨率优先普通版</option><option value="hdr">优先 HDR / 杜比视界</option></select></div></div><p id="codecHint" class="notice codec-hint"></p><details class="advanced"><summary>查看各种编码的优势与取舍</summary><dl class="codec-guide"><div><dt>H.264 / AVC</dt><dd>浏览器、老设备和剪辑软件支持广，通常更省解码资源；相近观感下文件可能更大。</dd></div><div><dt>H.265 / HEVC</dt><dd>相比 H.264 通常压缩效率更高，适合 4K、高分辨率归档；需设备支持 HEVC，部分浏览器或软件兼容性有限。</dd></div><div><dt>VP9</dt><dd>YouTube 常见的高清编码，现代浏览器支持较好；部分旧设备和剪辑工具需要转换。</dd></div><div><dt>AV1</dt><dd>新一代编码，通常可用较低码率保持相近观感；新设备硬解更合适，旧设备软件解码可能卡顿。</dd></div></dl><p class="help">实际大小和观感取决于源视频编码和码率。这里选择站点已有的流，不做转码；编码偏好不会压过分辨率和帧率。</p></details></div>
+          <div class="card setting-card"><div class="setting-heading"><span class="section-icon" data-icon="comment"></span><div><h2>评论采集</h2><p class="help">按接口可见范围采集，设置上限控制任务时长。</p></div></div><div class="form-grid"><div><label for="sCl" class="field-label">主评论上限</label><div class="unit-input"><input id="sCl" type="number" min="0" max="100000" required inputmode="numeric"><span>条</span></div></div><div><label for="sRl" class="field-label">每条主评论的回复上限</label><div class="unit-input"><input id="sRl" type="number" min="0" max="1000" required inputmode="numeric"><span>条</span></div></div></div></div>
+        </fieldset>
+        <div class="save-bar"><div><b id="saveState">设置已同步</b><small id="saveMessage" role="status">保存后对新任务生效</small></div><div class="button-row"><button type="button" id="resetSettings" class="secondary">撤销修改</button><button type="submit" id="saveSettings" class="primary">保存设置</button></div></div>
+      </form>
+    </section>
+    <footer class="page-footer"><span>bili-archiver</span><span id="versionLabel">版本 20261201.1</span></footer>
+  </main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="libraryDialog" class="modal wide" aria-labelledby="libraryTitle">
+  <div class="modal-header"><div><small>资料库</small><h2 id="libraryTitle">归档与订阅</h2></div><button type="button" class="icon-button" data-close="libraryDialog" aria-label="关闭归档与订阅"><span data-icon="close"></span></button></div>
+  <div class="modal-body library-body">
+    <p id="libraryMessage" class="inline-message" role="status" hidden></p>
+    <section id="librarySources" aria-label="归档来源列表">
+      <div class="section-label"><h3>已保存来源</h3><button type="button" id="addLibrarySource" class="primary"><span data-icon="plus"></span>添加来源</button></div>
+      <div id="librarySourceList" class="library-rows"></div>
+    </section>
+    <form id="libraryForm" hidden>
+      <h3 id="libraryFormTitle">添加来源</h3>
+      <label class="field-label" for="libraryName">归档名称</label><input id="libraryName" required maxlength="100" placeholder="例如：关卡设计参考">
+      <label class="field-label" for="libraryUrl">频道、UP 主或合集链接</label><input id="libraryUrl" required maxlength="2000" spellcheck="false" placeholder="B 站空间 / YouTube 频道或播放列表">
+      <div class="form-grid library-form-options"><div><label class="field-label" for="libraryMode">更新方式</label><select id="libraryMode"><option value="manual">手动检查</option><option value="notify">有更新时在网页提醒</option><option value="auto">自动下载新视频</option></select></div><div><label class="field-label" for="libraryInterval">检查间隔</label><select id="libraryInterval"><option value="60">1 小时</option><option value="180">3 小时</option><option value="360" selected>6 小时</option><option value="720">12 小时</option><option value="1440">24 小时</option></select></div></div>
+      <p class="help" id="libraryModeNote" hidden>首次检查只建立清单。以后发现的新视频才会自动入队，旧视频仍可手动选择。</p>
+      <fieldset><legend class="field-label">归档内容</legend><div id="libraryItems" class="resource-grid"></div></fieldset>
+      <div class="button-row"><button type="button" class="secondary" id="libraryFormCancel">返回</button><button class="primary" type="submit" id="librarySave">保存来源</button></div>
+    </form>
+    <section id="libraryEntries" hidden aria-labelledby="libraryEntryTitle">
+      <button type="button" class="text-button" id="libraryBack">‹ 所有来源</button>
+      <div class="library-source-head"><div><h3 id="libraryEntryTitle"></h3><p id="librarySourceStatus" class="help" role="status"></p></div><div class="button-row"><button type="button" id="libraryCheck" class="secondary"><span data-icon="refresh"></span>检查更新</button><button type="button" id="libraryEdit" class="secondary">编辑</button></div></div>
+      <p id="libraryScanError" class="inline-message error" role="status" hidden></p>
+      <div class="library-tools"><label>显示 <select id="libraryView"><option value="all">全部</option><option value="new">新发现</option><option value="pending">未提交</option><option value="attention">需处理</option></select></label><button type="button" class="secondary" id="librarySelectPage">选择本页</button><button type="button" class="secondary" id="libraryRetry" hidden>重试失败项</button></div>
+      <div id="libraryEntryList" class="library-rows"></div>
+      <div class="pagination"><button type="button" class="secondary" id="libraryPrev">上一页</button><span id="libraryPage"></span><button type="button" class="secondary" id="libraryNext">下一页</button></div>
+      <div class="library-entry-actions button-row"><button type="button" class="text-button" id="libraryRemove">移除来源</button><button type="button" class="primary" id="librarySubmit" disabled>下载所选</button></div>
+    </section>
+  </div>
+</dialog>
+<dialog id="readingDialog" class="modal wide" aria-labelledby="readingTitle">
+  <div class="modal-header"><div><small>已归档资料</small><h2 id="readingTitle">字幕与章节</h2></div><button type="button" class="icon-button" data-close="readingDialog" aria-label="关闭字幕与章节"><span data-icon="close"></span></button></div>
+  <div class="modal-body"><p id="readingMessage" class="inline-message" role="status" hidden></p>
+    <details id="readingChapterBox" class="reading-chapters" open hidden><summary>章节</summary><div id="readingChapters" class="reading-chapter-list"></div></details>
+    <div id="readingControls" hidden><div class="library-tools"><label>字幕 <select id="readingTrack"></select></label><label>搜索正文 <input id="readingSearch" type="search"></label></div><p id="readingCount" class="help" role="status"></p><div id="readingParagraphs" class="reading-paragraphs"></div></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="secondary" id="exportReading" hidden><span data-icon="download"></span>导出全文 Markdown</button><button type="button" class="secondary" data-close="readingDialog">关闭</button></div>
+</dialog>
+<dialog id="playbackDialog" class="modal playback-modal" aria-labelledby="playbackTitle">
+  <div class="modal-header"><div><small>视频预览 · 当前页面</small><h2 id="playbackTitle">视频预览</h2></div><button type="button" class="icon-button" data-close="playbackDialog" aria-label="关闭视频预览"><span data-icon="close"></span></button></div>
+  <div class="modal-body">
+    <div id="playbackPartRow" class="playback-parts" hidden><label for="playbackPart">选择分P / 文件</label><select id="playbackPart"></select></div>
+    <video id="previewVideo" controls playsinline muted preload="none" aria-label="视频预览播放器"></video>
+    <p id="playbackStatus" class="help" role="status">正在准备预览…</p>
+    <p id="playbackMode" class="help">省流预览 · 480P</p>
+    <details><summary>播放统计</summary><p class="help" id="playbackStats"></p></details>
+    <div class="playback-tools"><label for="playbackVolume">音量</label><div class="preview-volume"><input id="playbackVolume" type="range" min="0" max="100" step="1" value="0"><output id="playbackVolumeValue" for="playbackVolume">0%</output></div></div>
+    <p class="help">预览按需生成；暂停或关闭后停止继续预读。调高音量仅影响本次播放。</p>
+  </div>
+  <div class="modal-footer"><button type="button" id="playbackRetry" class="secondary" hidden>重试预览</button><button type="button" id="playbackOriginal" class="text-button" hidden>播放原画质</button><button type="button" id="playbackEconomy" class="secondary" hidden>返回省流预览</button><a id="playbackDownload" class="button-link secondary" download>下载原片</a><button type="button" class="secondary" data-close="playbackDialog">关闭</button></div>
+</dialog>
+<dialog id="collectionDialog" class="modal wide"><div class="modal-header"><h2>选择账号或合集中的视频</h2><button type="button" class="icon-button" data-close="collectionDialog" aria-label="关闭账号合集列表"><span data-icon="close"></span></button></div><div class="modal-body"><form id="collectionForm"><label for="collectionUrl" class="field-label">UP 主 / 频道 / 合集链接</label><div class="input-action"><input id="collectionUrl" required placeholder="space.bilibili.com / youtube.com/@频道 / 播放列表链接"><button id="loadCollection" type="submit" class="primary">读取列表</button></div></form><p class="help">B站也可填合集内任一视频链接。读取列表只获取标题等信息，确认后按原画质规则逐条下载；B站条目默认下载全部分 P。</p><p id="collectionProgress" class="help" role="status"></p><p id="collectionError" class="inline-message error" hidden></p><div id="collectionTools" hidden><div class="list-controls"><label for="collectionSearch" class="sr-only">搜索列表视频</label><input id="collectionSearch" type="search" placeholder="搜索已读取的标题或 ID"><button type="button" id="collectionAll" class="secondary">全选全部已读取</button><button type="button" id="collectionNone" class="secondary">全部取消</button><button type="button" id="collectionPageSelect" class="secondary">选择本页</button><button type="button" id="collectionStop" class="secondary">停止读取</button></div><p id="collectionSelection" class="help"></p><div id="collectionEntries" class="collection-entries"></div><nav class="pagination" aria-label="合集分页"><button type="button" id="collectionPrev" class="secondary">上一页</button><span id="collectionPage"></span><button type="button" id="collectionNext" class="secondary">下一页</button></nav></div></div><div class="modal-footer"><button type="button" class="secondary" data-close="collectionDialog">关闭</button><button type="button" class="primary" id="confirmCollection" disabled>确认下载所选视频</button></div></dialog>
+<dialog id="previewDialog" class="modal wide"><div class="modal-header"><div><small>第 2 步 · 核对内容</small><h2>确认要下载的视频</h2></div><button type="button" class="icon-button" data-close="previewDialog" aria-label="收起预览，后台继续解析"><span data-icon="close"></span></button></div><div class="modal-body"><p id="previewProgress" class="help" role="status">正在解析…</p><p id="previewOptions" class="help"></p><div id="previewEntries"></div><p id="previewError" class="inline-message error" role="alert" hidden></p><p class="help">收起后继续后台解析，可从下载页解析按钮旁的列表再次打开。画质和字幕以本次查询结果为准；下载时会重新取流。</p></div><div class="modal-footer"><button type="button" class="secondary" data-close="previewDialog">收起，稍后查看</button><button type="button" id="confirmPreview" class="primary" disabled>确认下载</button></div></dialog>
+
+<dialog id="folderDialog" class="modal"><div class="modal-header"><div><small>服务器目录</small><h2>选择保存位置</h2></div><button type="button" class="icon-button" data-close="folderDialog" aria-label="关闭目录选择"><span data-icon="close"></span></button></div><div class="modal-body"><div class="button-row"><button type="button" id="allRoots" class="secondary">全部位置</button><button type="button" id="parentDir" class="secondary">上一级</button></div><p id="browserPath" class="path-box"></p><p id="browserDisk" class="help"></p><div id="directoryList" class="directory-list"></div><p id="browserError" class="inline-message error" role="alert" hidden></p><form id="newFolderForm" class="input-action"><label class="sr-only" for="newFolderName">新文件夹名</label><input id="newFolderName" placeholder="新文件夹名" maxlength="120" required><button class="secondary" type="submit">新建</button></form></div><div class="modal-footer"><button type="button" class="secondary" data-close="folderDialog">取消</button><button type="button" id="chooseDir" class="primary">选择此目录</button></div></dialog>
+<dialog id="videoDownloadDialog" class="modal" aria-labelledby="videoDownloadTitle"><div class="modal-header"><h2 id="videoDownloadTitle">选择要下载的视频</h2><button type="button" class="icon-button" data-close="videoDownloadDialog" aria-label="关闭视频列表"><span data-icon="close"></span></button></div><div class="modal-body"><p class="help">此任务包含多个视频，请选择分 P 或文件下载到当前设备。</p><div id="videoDownloads" class="file-list"></div></div></dialog>
+<dialog id="taskDialog" class="modal wide"><div class="modal-header"><div><small id="detailStatus">任务详情</small><h2 id="detailTitle">下载详情</h2></div><button type="button" class="icon-button" data-close="taskDialog" aria-label="关闭任务详情"><span data-icon="close"></span></button></div><div class="modal-body"><p id="detailError" class="inline-message error" role="alert" hidden></p><div id="detailResults" class="result-grid"></div><div class="detail-path"><label for="detailPath">NAS 保存路径</label><div class="input-action"><input id="detailPath" readonly><button type="button" id="copyPath" class="secondary">复制路径</button></div></div><h3>文件</h3><div id="detailFiles" class="file-list"></div><details class="advanced"><summary>运行日志</summary><pre id="detailLogs"></pre></details></div></dialog>
+<dialog id="qrDialog" class="modal small"><div class="modal-header"><h2>Bilibili 扫码登录</h2><button type="button" class="icon-button" data-close="qrDialog" aria-label="关闭二维码"><span data-icon="close"></span></button></div><div class="modal-body qr-body"><div id="qrImage"></div><p id="qrMessage" role="status">正在生成二维码…</p><button type="button" id="refreshQr" class="secondary">刷新二维码</button><p class="help">用 Bilibili App 扫码并确认。可将二维码显示在另一台设备上，或保存图片后在 App 中识别（以客户端支持为准）。</p></div></dialog>
+<dialog id="confirmDialog" class="modal small" aria-labelledby="confirmTitle"><div class="modal-header"><h2 id="confirmTitle">确认操作</h2></div><div class="modal-body"><p id="confirmText"></p><div id="confirmFilesOption" hidden><label class="check-line"><input type="checkbox" id="confirmDeleteFiles" aria-describedby="confirmFilesHelp">同时删除已下载的文件</label><p id="confirmFilesHelp" class="help">删除服务器上该任务目录内的视频、音频、字幕等全部文件，无法撤销。已下载到手机或电脑的副本不受影响。</p></div></div><div class="modal-footer"><button type="button" id="confirmNo" class="secondary">取消</button><button type="button" id="confirmYes" class="primary">确认</button></div></dialog>
+</body>
+</html>

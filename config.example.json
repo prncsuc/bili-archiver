@@ -1,0 +1,10 @@
+{
+  "BA_HOST": "127.0.0.1",
+  "BA_PORT": "8791",
+  "BA_DATA_DIR": "data",
+  "BA_DOWNLOAD_DIR": "downloads",
+  "BA_MIN_FREE_GB": "2",
+  "BA_AUTO_UPDATE": "0",
+  "BA_PROXY": "",
+  "BA_REPAIR_MODE": "off"
+}
